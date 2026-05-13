@@ -1,0 +1,41 @@
+version: 1
+project:
+  name: next-prisma-demo
+  root: .
+  framework: nextjs
+  packageManager: npm
+approvalPolicy: confirm_billable_and_destructive
+agent:
+  provider: openai
+  model: gpt-4.1
+  mode: interactive
+target:
+  provider: vercel
+  production: false
+build:
+  installCommand: npm install
+  buildCommand: npm run build
+  outputDirectory: .next
+env:
+  required:
+    - DATABASE_URL
+  managed:
+    DATABASE_URL:
+      provider: neon
+      secret: true
+      targets:
+        - preview
+        - production
+      valueFrom: services.database.connectionString
+services:
+  database:
+    provider: neon
+    envKey: DATABASE_URL
+    databaseName: next_prisma_demo
+    branch: main
+    pooled: true
+  migrations:
+    tool: prisma
+    command: npx prisma migrate deploy
+    envKey: DATABASE_URL
+    requiresInstall: true
