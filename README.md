@@ -11,10 +11,24 @@ export OPENAI_API_KEY=...
 npm link    # makes `deploy-agent` available globally
 ```
 
+Requires Node.js 20 or newer.
+
+## Quick start with the demo
+
+This repo includes a small Next.js + Prisma app you can use to test the agent:
+
+```bash
+npm run dev -- doctor --cwd examples/next-prisma-demo
+npm run dev -- deploy --cwd examples/next-prisma-demo --verbose
+```
+
+The deploy flow may open browser login flows for Vercel and Neon, then ask before creating billable resources such as a Neon project.
+
 ## Commands
 
 ```bash
 deploy-agent doctor --cwd /path/to/app
+deploy-agent doctor --cwd /path/to/app --json
 deploy-agent deploy --cwd /path/to/app
 deploy-agent deploy --cwd /path/to/app --production
 deploy-agent deploy --cwd /path/to/app --yes --verbose
@@ -38,6 +52,8 @@ Flags:
    - `.deployapp/secrets.env` — provisioned secrets (gitignored)
    - A terminal summary with deployment URLs and masked env vars
 
+The bundled `examples/next-prisma-demo/deployAgent.yaml` shows the intended declarative shape for a deploy plan, but it is not loaded by the runtime yet. Today, deployment is driven by discovery plus the OpenAI tool-calling loop.
+
 ## Supported stack (v1)
 
 - Frameworks: Next.js, Vite, Astro
@@ -46,6 +62,19 @@ Flags:
 - Migrations: Prisma, Drizzle
 
 Unsupported (hard-stops with a message): Python / Go / Rust, long-running Node servers (Express/Fastify without a serverless adapter), Docker-only projects.
+
+Note: discovery currently recognizes SvelteKit and Remix, but v1 is only actively documented and tested for Next.js, Vite, and Astro.
+
+## Before publishing
+
+Do not commit generated deployment state or local secrets:
+
+- `.env`, `.env.*` except `.env.example`
+- `.vercel/`
+- `.deployapp/`
+- `.neon`
+- `node_modules/`
+- `dist/`
 
 ## Verification
 

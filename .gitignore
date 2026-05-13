@@ -6,6 +6,6 @@ coverage
 .env
 .env.*
 !.env.example
+.neon
 .vercel/
 .deployapp/
-.neon
